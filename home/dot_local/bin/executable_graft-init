@@ -2,6 +2,11 @@
 # Wire graft into the current repo without leaving traces in it: Claude-only
 # wiring, no .gitignore edit, and everything graft writes listed in this
 # clone's .git/info/exclude instead of the repo's own ignore files.
+#
+# If the repo commits .claude/settings.json or .mcp.json, graft's settings go
+# into the untracked .claude/settings.local.json and its MCP server is
+# registered with `claude mcp add -s local` (keyed by this checkout's path), so
+# the tracked files stay untouched. Safe to rerun; run once per worktree.
 set -euo pipefail
 
 root=$(git rev-parse --show-toplevel)
@@ -10,15 +15,17 @@ exclude=$(git rev-parse --git-path info/exclude)
 
 paths=(/.claude/ /.mcp.json /.ignore)
 
-# Refuse to merge graft into files the team has committed.
-for p in .claude/settings.json .mcp.json .ignore; do
-  if git ls-files --error-unmatch "$p" >/dev/null 2>&1; then
-    echo "graft-init: $p is tracked in this repo; graft would edit it. Aborting." >&2
-    exit 1
-  fi
+if git ls-files --error-unmatch .ignore >/dev/null 2>&1; then
+  echo "graft-init: .ignore is tracked in this repo; graft would edit it. Aborting." >&2
+  exit 1
+fi
+
+local_mode=
+for p in .claude/settings.json .mcp.json; do
+  git ls-files --error-unmatch "$p" >/dev/null 2>&1 && local_mode=1
 done
+
 if [[ -n $(git ls-files .claude) ]]; then
-  echo "graft-init: .claude/ has tracked files; excluding only graft's paths." >&2
   paths=(/.claude/settings.json /.claude/helpers/ /.claude/skills/graft/ /.mcp.json /.ignore)
 fi
 
@@ -28,7 +35,47 @@ for p in "${paths[@]}"; do
   grep -qxF "$p" "$exclude" || echo "$p" >>"$exclude"
 done
 
-GRAFT_NO_GITIGNORE=1 graft init --no-agents --no-global "$@"
+if [[ -z $local_mode ]]; then
+  GRAFT_NO_GITIGNORE=1 graft init --no-agents --no-global "$@"
+else
+  echo "graft-init: tracked Claude config; wiring into .claude/settings.local.json and local MCP scope." >&2
+  backup=$(mktemp -d)
+  restore() {
+    for f in .claude/settings.json .mcp.json; do
+      if [[ -e $backup/$(basename "$f") ]]; then
+        cp "$backup/$(basename "$f")" "$f"
+      else
+        rm -f "$f"
+      fi
+    done
+    rm -rf "$backup"
+  }
+  trap restore EXIT
+  mkdir -p .claude
+  for f in .claude/settings.json .mcp.json; do
+    [[ -e $f ]] && cp "$f" "$backup/$(basename "$f")"
+    echo '{}' >"$f"
+  done
+
+  GRAFT_NO_GITIGNORE=1 graft init --no-agents --no-global "$@"
+
+  fragment=$(cat .claude/settings.json)
+  restore
+  trap - EXIT
+
+  # Deep merge; arrays are unioned so reruns don't duplicate hooks.
+  [[ -e .claude/settings.local.json ]] || echo '{}' >.claude/settings.local.json
+  jq --argjson b "$fragment" '
+    def m(a; b): reduce (b | keys_unsorted[]) as $k (a;
+      .[$k] = if (a[$k] | type) == "object" and (b[$k] | type) == "object" then m(a[$k]; b[$k])
+              elif (a[$k] | type) == "array" and (b[$k] | type) == "array" then (a[$k] + b[$k] | unique)
+              else b[$k] end);
+    m(.; $b)' .claude/settings.local.json >.claude/settings.local.json.tmp
+  mv .claude/settings.local.json.tmp .claude/settings.local.json
+
+  claude mcp remove -s local graft >/dev/null 2>&1 || true
+  claude mcp add -s local graft -- graft mcp >/dev/null
+fi
 
 if [[ -n $(git status --porcelain --untracked-files=all -- .gitignore .claude .mcp.json .ignore AGENTS.md CLAUDE.md) ]]; then
   echo "graft-init: graft still left visible changes:" >&2
