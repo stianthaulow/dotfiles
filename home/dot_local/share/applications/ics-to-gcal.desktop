@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Google Calendar (import)
+Comment=Open .ics files in Google Calendar
+Exec=ics-to-gcal %u
+Icon=x-office-calendar
+MimeType=text/calendar;text/x-vcalendar;application/ics;
+Terminal=false
+NoDisplay=true

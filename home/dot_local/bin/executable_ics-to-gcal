@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Open an .ics file in Google Calendar.
+
+One event: opens Google Calendar's prefilled "new event" form (click Save).
+Several events: opens the import page and copies the file path to the clipboard.
+"""
+import re
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.parse import unquote, urlencode, urlparse
+
+IMPORT_URL = "https://calendar.google.com/calendar/u/0/r/settings/export"
+TEMPLATE_URL = "https://calendar.google.com/calendar/render?"
+
+
+def open_url(url):
+    subprocess.Popen(["omarchy-launch-webapp", url], start_new_session=True)
+
+
+def notify(msg):
+    subprocess.run(["notify-send", "-a", "Google Calendar", "Calendar import", msg])
+
+
+def unfold(text):
+    return re.sub(r"\r?\n[ \t]", "", text).splitlines()
+
+
+def unescape(v):
+    return (v.replace("\\n", "\n").replace("\\N", "\n").replace("\\,", ",")
+             .replace("\\;", ";").replace("\\\\", "\\"))
+
+
+def parse_events(lines):
+    events, cur, depth = [], None, 0
+    for line in lines:
+        if line == "BEGIN:VEVENT":
+            cur, depth = {}, 0
+            continue
+        if line == "END:VEVENT":
+            events.append(cur)
+            cur = None
+            continue
+        if cur is None:
+            continue
+        if line.startswith("BEGIN:"):  # skip nested VALARM etc.
+            depth += 1
+            continue
+        if line.startswith("END:"):
+            depth -= 1
+            continue
+        if depth or ":" not in line:
+            continue
+        head, value = line.split(":", 1)
+        name, *params = head.split(";")
+        p = dict(x.split("=", 1) for x in params if "=" in x)
+        cur.setdefault(name.upper(), (value, p))
+    return events
+
+
+def gcal_date(value, params):
+    """Return (gcal string, is_all_day, tzid or None)."""
+    if params.get("VALUE") == "DATE" or re.fullmatch(r"\d{8}", value):
+        return value[:8], True, None
+    if value.endswith("Z"):
+        return value, False, None
+    return value, False, params.get("TZID", "").strip('"') or None
+
+
+def add(value, all_day, delta):
+    if all_day:
+        d = datetime.strptime(value, "%Y%m%d") + delta
+        return d.strftime("%Y%m%d")
+    z = value.endswith("Z")
+    d = datetime.strptime(value.rstrip("Z"), "%Y%m%dT%H%M%S") + delta
+    return d.strftime("%Y%m%dT%H%M%S") + ("Z" if z else "")
+
+
+def parse_duration(s):
+    m = re.fullmatch(r"P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?", s)
+    if not m:
+        return None
+    w, d, h, mi, se = (int(x or 0) for x in m.groups())
+    return timedelta(weeks=w, days=d, hours=h, minutes=mi, seconds=se)
+
+
+def template_url(ev):
+    start, all_day, tz = gcal_date(*ev["DTSTART"])
+    if "DTEND" in ev:
+        end = gcal_date(*ev["DTEND"])[0]
+    elif "DURATION" in ev and parse_duration(ev["DURATION"][0]):
+        end = add(start, all_day, parse_duration(ev["DURATION"][0]))
+    else:
+        end = add(start, all_day, timedelta(days=1) if all_day else timedelta(hours=1))
+    q = {"action": "TEMPLATE", "dates": f"{start}/{end}"}
+    if tz:
+        q["ctz"] = tz
+    for key, field in (("SUMMARY", "text"), ("DESCRIPTION", "details"), ("LOCATION", "location")):
+        if key in ev:
+            q[field] = unescape(ev[key][0])
+    if "RRULE" in ev:
+        q["recur"] = "RRULE:" + ev["RRULE"][0]
+    return TEMPLATE_URL + urlencode(q)
+
+
+def main():
+    if len(sys.argv) < 2:
+        open_url(IMPORT_URL)
+        return
+    arg = sys.argv[1]
+    path = Path(unquote(urlparse(arg).path) if arg.startswith("file://") else arg)
+    events = parse_events(unfold(path.read_text(errors="replace")))
+    events = [e for e in events if "DTSTART" in e]
+    if len(events) == 1:
+        open_url(template_url(events[0]))
+        return
+    subprocess.run(["wl-copy", str(path.resolve())])
+    open_url(IMPORT_URL)
+    notify(f"{len(events)} events in {path.name}. Path copied, pick it under Import.")
+
+
+if __name__ == "__main__":
+    main()
