@@ -4,8 +4,10 @@
   "name": "T3 Code status",
   "version": "1.0.0",
   "author": "stian",
-  "description": "Dot showing whether any T3 Code thread is working, here or on a linked environment.",
-  "kinds": ["bar-widget"],
+  "description": "Dot showing whether any T3 Code thread is working, waiting or connecting, here or on b.",
+  "kinds": [
+    "bar-widget"
+  ],
   "entryPoints": {
     "barWidget": "Status.qml"
   },
@@ -13,9 +15,6 @@
     "displayName": "T3 Code status",
     "description": "Orange when no T3 Code thread is working, gray while one is.",
     "category": "AI",
-    "allowMultiple": false,
-    "defaults": {
-      "pollIntervalMs": 4000
-    }
+    "allowMultiple": false
   }
 }

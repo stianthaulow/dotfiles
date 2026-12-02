@@ -1,0 +1,96 @@
+#!/usr/bin/node
+// Watches T3 Code's live shell stream on each server in
+// ~/.config/t3status/servers.json and prints one JSON line whenever the number
+// of working threads changes: {"working":N,"servers":{"z":1,"b":"down"}}.
+// "working" is -1 while the first server listed (this machine) is unknown.
+// Used by the stian.t3status bar widget; tokens come from t3status-auth.
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+
+const config = JSON.parse(readFileSync(`${homedir()}/.config/t3status/servers.json`, "utf8"));
+const ACTIVE = new Set(["queued", "preparing", "starting", "running", "waiting"]);
+// Background work the T3 sidebar shows as "Waiting"; commands and monitors don't count.
+const WAITING_KINDS = new Set(["subagent", "background_task"]);
+
+// Mirrors the T3 sidebar: Working, Connecting or Waiting, but not a thread
+// that is blocked on your approval or input.
+function isWorking(t) {
+  if (t.archivedAt || t.deletedAt || t.pendingRuntimeRequest) return false;
+  if (ACTIVE.has(t.activityRunStatus ?? t.status)) return true;
+  const settled = t.settledOverride === "settled" || (t.settledAt && t.settledOverride !== "unsettled");
+  return !settled && (t.pendingBackgroundTasks ?? []).some((b) => WAITING_KINDS.has(b.kind));
+}
+
+const servers = config.servers.map((s) => ({ ...s, threads: new Map(), up: false }));
+let last = "";
+
+function report() {
+  const out = { working: 0, servers: {} };
+  for (const s of servers) {
+    const n = [...s.threads.values()].filter(Boolean).length;
+    out.servers[s.label] = s.up ? n : "down";
+    if (s.up) out.working += n;
+  }
+  if (!servers[0].up) out.working = -1;
+  const line = JSON.stringify(out);
+  if (line !== last) process.stdout.write(`${(last = line)}\n`);
+}
+
+function connect(s, delay = 0) {
+  setTimeout(async () => {
+    let ws;
+    try {
+      const res = await fetch(`${s.url}/api/auth/websocket-ticket`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${s.token}` },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!res.ok) throw new Error(`ticket HTTP ${res.status}`);
+      const { ticket } = await res.json();
+      ws = new WebSocket(`${s.url.replace(/^http/, "ws")}/ws?orchestrationProtocol=2&wsTicket=${encodeURIComponent(ticket)}`);
+    } catch (e) {
+      process.stderr.write(`${s.label}: ${e.message}\n`);
+      return connect(s, Math.min(Math.max(delay * 2, 5000), 60000));
+    }
+    let alive = Date.now();
+    const watchdog = setInterval(() => { if (Date.now() - alive > 90000) ws.close() }, 15000);
+    ws.onopen = () => ws.send(JSON.stringify({
+      _tag: "Request", id: "1", tag: "orchestration.subscribeShell",
+      payload: { omitIdleSubagents: true, omitOlderSettled: true }, headers: [],
+    }));
+    ws.onmessage = (e) => {
+      alive = Date.now();
+      let msgs;
+      try { msgs = [].concat(JSON.parse(e.data)) } catch { return }
+      for (const m of msgs) {
+        if (m._tag === "Ping") { ws.send(JSON.stringify({ _tag: "Pong" })); continue }
+        if (m._tag === "Exit") { process.stderr.write(`${s.label}: stream ended ${JSON.stringify(m.exit).slice(0, 200)}\n`); ws.close(); continue }
+        if (m._tag !== "Chunk") continue;
+        ws.send(JSON.stringify({ _tag: "Ack", requestId: m.requestId }));
+        for (const v of m.values ?? []) {
+          // The first snapshot is the full state; later empty ones only refresh projects.
+          if (v.kind === "snapshot" && (!s.up || v.snapshot.threads.length > 0)) {
+            s.threads = new Map(v.snapshot.threads.map((t) => [t.id, isWorking(t)]));
+            s.up = true;
+          } else if (v.kind === "thread.updated" && v.thread) {
+            s.threads.set(v.thread.id, v.location !== "archived" && isWorking(v.thread));
+          } else if (v.kind === "thread.removed" && v.threadId) {
+            s.threads.delete(v.threadId);
+          }
+        }
+        report();
+      }
+    };
+    ws.onclose = () => {
+      clearInterval(watchdog);
+      s.up = false;
+      s.threads = new Map();
+      report();
+      connect(s, 5000);
+    };
+    ws.onerror = () => {};
+  }, delay);
+}
+
+report();
+servers.forEach((s) => connect(s));
