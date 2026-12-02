@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Keeps a read-only T3 Code MCP token for the stian.t3status bar widget in
+# ~/.config/t3status/mcp.json. Tokens last 30 days with no refresh grant, so
+# this re-runs the OAuth flow, approving it with a local `t3 pair` code.
+# Usage: t3status-auth [--force]   (default: renew only when < 7 days left)
+set -euo pipefail
+
+dir=$HOME/.config/t3status
+out=$dir/mcp.json
+t3=$HOME/.t3/bin/t3
+redirect=http://127.0.0.1/t3status
+umask 077
+mkdir -p "$dir"
+
+if [ "${1:-}" != --force ] && [ -f "$out" ]; then
+  left=$(jq -r '(.expiresAt // 0) - now | floor' "$out" 2>/dev/null || echo 0)
+  [ "$left" -gt $((7 * 86400)) ] && exit 0
+fi
+
+base=$(jq -r .origin "$HOME/.t3/userdata/server-runtime.json")
+[ -n "$base" ] && [ "$base" != null ] || { echo "T3 Code server is not running" >&2; exit 1; }
+
+client_id=$(curl -fsS -m 10 "$base/oauth/mcp/register" -H 'Content-Type: application/json' \
+  -d "$(jq -nc --arg r "$redirect" '{client_name:"Omarchy bar t3status",redirect_uris:[$r],grant_types:["authorization_code"],response_types:["code"],token_endpoint_auth_method:"none",scope:"orchestration:read"}')" \
+  | jq -r .client_id)
+
+verifier=$(head -c 48 /dev/urandom | base64 | tr -d '=+/\n' | cut -c1-64)
+challenge=$(printf %s "$verifier" | openssl dgst -binary -sha256 | base64 | tr '+/' '-_' | tr -d '=')
+state=$(head -c 12 /dev/urandom | base64 | tr -d '=+/\n')
+authz=$(jq -nc --arg c "$client_id" --arg r "$redirect" --arg ch "$challenge" --arg s "$state" --arg res "$base/mcp" \
+  '{response_type:"code",client_id:$c,redirect_uri:$r,code_challenge:$ch,code_challenge_method:"S256",scope:"orchestration:read",state:$s,resource:$res}')
+
+pair=$("$t3" pair --ttl 5m --label "t3status bar widget" 2>/dev/null | sed -n 's/^Token: //p')
+[ -n "$pair" ] || { echo "t3 pair gave no code" >&2; exit 1; }
+
+redirect_to=$(curl -fsS -m 10 "$base/oauth/mcp/decision" -H 'Content-Type: application/json' \
+  -d "$(jq -nc --argjson a "$authz" --arg p "$pair" '{authorization:$a,decision:{_tag:"pairing-code",access:"read-only",code:$p}}')" \
+  | jq -r .redirectTo)
+code=$(sed -n 's/.*[?&]code=\([^&]*\).*/\1/p' <<<"$redirect_to")
+[ -n "$code" ] || { echo "approval returned no code" >&2; exit 1; }
+
+curl -fsS -m 10 "$base/oauth/mcp/token" \
+  --data-urlencode grant_type=authorization_code --data-urlencode "code=$code" \
+  --data-urlencode "redirect_uri=$redirect" --data-urlencode "client_id=$client_id" \
+  --data-urlencode "code_verifier=$verifier" --data-urlencode "resource=$base/mcp" \
+  | jq --arg url "$base/mcp" '{url:$url, token:.access_token, expiresAt:(now + .expires_in | floor)}' > "$out.tmp"
+mv "$out.tmp" "$out"
+echo "t3status token renewed, expires $(jq -r '.expiresAt | todate' "$out")"
