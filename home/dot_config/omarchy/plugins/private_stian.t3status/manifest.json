@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "stian.t3status",
+  "name": "T3 Code status",
+  "version": "1.0.0",
+  "author": "stian",
+  "description": "Dot showing whether any local T3 Code thread is working.",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "Status.qml"
+  },
+  "barWidget": {
+    "displayName": "T3 Code status",
+    "description": "Orange when no T3 Code thread is working, gray while one is.",
+    "category": "AI",
+    "allowMultiple": false,
+    "defaults": {
+      "pollIntervalMs": 3000
+    }
+  }
+}
