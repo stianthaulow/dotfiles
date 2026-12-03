@@ -9,8 +9,10 @@ import { homedir } from "node:os";
 
 const config = JSON.parse(readFileSync(`${homedir()}/.config/t3status/servers.json`, "utf8"));
 const ACTIVE = new Set(["queued", "preparing", "starting", "running", "waiting"]);
-// Background work the T3 sidebar shows as "Waiting"; commands and monitors don't count.
+// Background work the T3 sidebar shows as "Waiting": subagents and background
+// tasks, plus any command or monitor the thread is explicitly waiting on.
 const WAITING_KINDS = new Set(["subagent", "background_task"]);
+const isWaitingOn = (b) => WAITING_KINDS.has(b.kind) || b.awaited === true;
 
 // Mirrors the T3 sidebar: Working, Connecting or Waiting, but not a thread
 // that is blocked on your approval or input.
@@ -18,7 +20,7 @@ function isWorking(t) {
   if (t.archivedAt || t.deletedAt || t.pendingRuntimeRequest) return false;
   if (ACTIVE.has(t.activityRunStatus ?? t.status)) return true;
   const settled = t.settledOverride === "settled" || (t.settledAt && t.settledOverride !== "unsettled");
-  return !settled && (t.pendingBackgroundTasks ?? []).some((b) => WAITING_KINDS.has(b.kind));
+  return !settled && (t.pendingBackgroundTasks ?? []).some(isWaitingOn);
 }
 
 const servers = config.servers.map((s) => ({ ...s, threads: new Map(), up: false }));
