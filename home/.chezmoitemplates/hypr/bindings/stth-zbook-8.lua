@@ -36,8 +36,8 @@ o.bind("SUPER + A", "T3 Code", o.launch_sole("com.t3tools.T3Code", "t3code.deskt
 -- ChatGPT: the default binding only launches; its title-based focus misses since the title becomes the chat name, so match the class (any Chrome profile: the webapp opens in the last-used one).
 hl.unbind("SUPER + SHIFT + A")
 o.bind("SUPER + SHIFT + A", "ChatGPT", o.launch_sole("chrome-chatgpt[.]com__-[A-Za-z_0-9]+", "omarchy-launch-webapp https://chatgpt.com"))
--- Vikunja Desktop (vikunja-desktop-bin): launch or focus.
-o.bind("SUPER + ALT + T", "Vikunja", o.launch_sole("vikunja-desktop", "vikunja-desktop.desktop"))
+-- Vicu (tasks on Vikunja, AppImage in ~/.local/bin): launch or focus.
+o.bind("SUPER + ALT + T", "Vicu", o.launch_sole("com.rendyhd.vicu", "/home/stian/.local/bin/vicu"))
 
 -- Chrome profiles (open or focus). Replaces the default SUPER+SHIFT+B (Browser).
 -- "Default" = work (malling.no), "Profile 1" = personal (gmail).
