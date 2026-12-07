@@ -33,17 +33,17 @@ o.bind("SUPER + SHIFT + O", "Obsidian", o.launch_sole("md[.]obsidian[.]Obsidian"
 hl.unbind("SUPER + A")
 -- Launch via the desktop entry: the AppImage has no t3code on Hyprland's PATH.
 o.bind("SUPER + A", "T3 Code", o.launch_sole("com.t3tools.T3Code", "t3code.desktop"))
--- ChatGPT: the default binding only launches; its title-based focus misses since the title becomes the chat name, so match the class.
+-- ChatGPT: the default binding only launches; its title-based focus misses since the title becomes the chat name, so match the class (any Chromium profile: the webapp opens in the last-used one).
 hl.unbind("SUPER + SHIFT + A")
-o.bind("SUPER + SHIFT + A", "ChatGPT", o.launch_sole("chrome-chatgpt[.]com__-Default", "omarchy-launch-webapp https://chatgpt.com"))
+o.bind("SUPER + SHIFT + A", "ChatGPT", o.launch_sole("chrome-chatgpt[.]com__-[A-Za-z_0-9]+", "omarchy-launch-webapp https://chatgpt.com"))
 -- Todoist (personal "Default" profile, app window like on B): open or focus.
 o.bind("SUPER + ALT + T", "Todoist", o.launch_sole("chrome-app.todoist.com__app_-Default", "chromium --profile-directory=Default --app=https://app.todoist.com/app/"))
 
--- Chromium profiles (open or focus). Replaces the default SUPER+SHIFT+B (Browser).
+-- Chrome profiles (open or focus). Replaces the default SUPER+SHIFT+B (Browser).
 -- "Default" = personal (gmail), "Profile 1" = work (malling.no).
 hl.unbind("SUPER + SHIFT + B")
-o.bind("SUPER + SHIFT + B", "Browser (personal)", "/home/stian/.local/bin/chromium-profile Default")
-o.bind("SUPER + SHIFT + CTRL + B", "Browser (work)", "/home/stian/.local/bin/chromium-profile 'Profile 1'")
+o.bind("SUPER + SHIFT + B", "Browser (personal)", "/home/stian/.local/bin/chrome-profile Default")
+o.bind("SUPER + SHIFT + CTRL + B", "Browser (work)", "/home/stian/.local/bin/chrome-profile 'Profile 1'")
 
 -- Screenshot on SUPER+SHIFT+S (the Keychron K3 has no PrtSc key). Replaces the default Google Maps webapp binding.
 hl.unbind("SUPER + SHIFT + S")
