@@ -18,7 +18,7 @@ icon = ""
 
 [[workspaces."stth-zbook-8".apps]]
 name = "Teams"
-class = '^chrome-cifhbcnohmdccbgoicgdjpfamggdegmo-Profile_1$'
+class = '^chrome-cifhbcnohmdccbgoicgdjpfamggdegmo-Default$'
 workspace = "7"
 icon = "󰊻"
 

@@ -25,7 +25,7 @@ hl.unbind("SUPER + SHIFT + ALT + E")
 o.bind("SUPER + SHIFT + ALT + E", "New email", "google-chrome-stable --profile-directory=Default --app-id=faolnafnngnfdaknnbpnkhgohbobgegn --app-launch-url-for-shortcuts-menu-item=https://outlook.office.com/mail/deeplink/compose")
 -- Replaces the default SUPER+SHIFT+T (Activity / btop).
 hl.unbind("SUPER + SHIFT + T")
-o.bind("SUPER + SHIFT + T", "Teams", o.launch_sole("chrome-cifhbcnohmdccbgoicgdjpfamggdegmo-Profile_1", "google-chrome-stable --profile-directory=\"Profile 1\" --app-id=cifhbcnohmdccbgoicgdjpfamggdegmo"))
+o.bind("SUPER + SHIFT + T", "Teams", o.launch_sole("chrome-cifhbcnohmdccbgoicgdjpfamggdegmo-Default", "google-chrome-stable --profile-directory=Default --app-id=cifhbcnohmdccbgoicgdjpfamggdegmo"))
 -- Obsidian: the default binding's "^obsidian$" never matches the md.obsidian.Obsidian class, so it only launches.
 hl.unbind("SUPER + SHIFT + O")
 o.bind("SUPER + SHIFT + O", "Obsidian", o.launch_sole("md[.]obsidian[.]Obsidian", "obsidian"))
@@ -36,14 +36,14 @@ o.bind("SUPER + A", "T3 Code", o.launch_sole("com.t3tools.T3Code", "t3code.deskt
 -- ChatGPT: the default binding only launches; its title-based focus misses since the title becomes the chat name, so match the class (any Chrome profile: the webapp opens in the last-used one).
 hl.unbind("SUPER + SHIFT + A")
 o.bind("SUPER + SHIFT + A", "ChatGPT", o.launch_sole("chrome-chatgpt[.]com__-[A-Za-z_0-9]+", "omarchy-launch-webapp https://chatgpt.com"))
--- Todoist (personal "Default" profile, app window like on B): open or focus.
-o.bind("SUPER + ALT + T", "Todoist", o.launch_sole("chrome-app.todoist.com__app_-Default", "google-chrome-stable --profile-directory=Default --app=https://app.todoist.com/app/"))
+-- Todoist (personal "Profile 1" profile, app window like on B): open or focus.
+o.bind("SUPER + ALT + T", "Todoist", o.launch_sole("chrome-app.todoist.com__app_-Profile_1", "google-chrome-stable --profile-directory=\"Profile 1\" --app=https://app.todoist.com/app/"))
 
 -- Chrome profiles (open or focus). Replaces the default SUPER+SHIFT+B (Browser).
--- "Default" = personal (gmail), "Profile 1" = work (malling.no).
+-- "Default" = work (malling.no), "Profile 1" = personal (gmail).
 hl.unbind("SUPER + SHIFT + B")
-o.bind("SUPER + SHIFT + B", "Browser (personal)", "/home/stian/.local/bin/chrome-profile Default")
-o.bind("SUPER + SHIFT + CTRL + B", "Browser (work)", "/home/stian/.local/bin/chrome-profile 'Profile 1'")
+o.bind("SUPER + SHIFT + B", "Browser (personal)", "/home/stian/.local/bin/chrome-profile 'Profile 1'")
+o.bind("SUPER + SHIFT + CTRL + B", "Browser (work)", "/home/stian/.local/bin/chrome-profile Default")
 
 -- Screenshot on SUPER+SHIFT+S (the Keychron K3 has no PrtSc key). Replaces the default Google Maps webapp binding.
 hl.unbind("SUPER + SHIFT + S")
