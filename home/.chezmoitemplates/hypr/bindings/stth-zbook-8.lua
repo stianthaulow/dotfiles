@@ -17,15 +17,15 @@ o.bind("code:191", "Send commit + Enter", "wtype commit -k Return") -- F13
 o.bind("code:192", "Send yes + Enter", "wtype yes -k Return") -- F14
 o.bind("code:193", "Send no + Enter", "wtype no -k Return")   -- F15
 
--- Microsoft 365 PWAs, installed in the work Chromium profile (open or focus; window rules in hyprland.lua send Teams to 7, Outlook to 8).
+-- Microsoft 365 PWAs, installed in the work Chrome profile (open or focus; window rules in hyprland.lua send Teams to 7, Outlook to 8).
 -- Replaces the default SUPER+SHIFT+E and SUPER+SHIFT+ALT+E (HEY email / new email).
 hl.unbind("SUPER + SHIFT + E")
-o.bind("SUPER + SHIFT + E", "Outlook", o.launch_sole("chrome-faolnafnngnfdaknnbpnkhgohbobgegn-Profile_1", "chromium --profile-directory=\"Profile 1\" --app-id=faolnafnngnfdaknnbpnkhgohbobgegn"))
+o.bind("SUPER + SHIFT + E", "Outlook", o.launch_sole("chrome-faolnafnngnfdaknnbpnkhgohbobgegn-Profile_1", "google-chrome-stable --profile-directory=\"Profile 1\" --app-id=faolnafnngnfdaknnbpnkhgohbobgegn"))
 hl.unbind("SUPER + SHIFT + ALT + E")
-o.bind("SUPER + SHIFT + ALT + E", "New email", "chromium --profile-directory=\"Profile 1\" --app-id=faolnafnngnfdaknnbpnkhgohbobgegn --app-launch-url-for-shortcuts-menu-item=https://outlook.office.com/mail/deeplink/compose")
+o.bind("SUPER + SHIFT + ALT + E", "New email", "google-chrome-stable --profile-directory=\"Profile 1\" --app-id=faolnafnngnfdaknnbpnkhgohbobgegn --app-launch-url-for-shortcuts-menu-item=https://outlook.office.com/mail/deeplink/compose")
 -- Replaces the default SUPER+SHIFT+T (Activity / btop).
 hl.unbind("SUPER + SHIFT + T")
-o.bind("SUPER + SHIFT + T", "Teams", o.launch_sole("chrome-cifhbcnohmdccbgoicgdjpfamggdegmo-Profile_1", "chromium --profile-directory=\"Profile 1\" --app-id=cifhbcnohmdccbgoicgdjpfamggdegmo"))
+o.bind("SUPER + SHIFT + T", "Teams", o.launch_sole("chrome-cifhbcnohmdccbgoicgdjpfamggdegmo-Profile_1", "google-chrome-stable --profile-directory=\"Profile 1\" --app-id=cifhbcnohmdccbgoicgdjpfamggdegmo"))
 -- Obsidian: the default binding's "^obsidian$" never matches the md.obsidian.Obsidian class, so it only launches.
 hl.unbind("SUPER + SHIFT + O")
 o.bind("SUPER + SHIFT + O", "Obsidian", o.launch_sole("md[.]obsidian[.]Obsidian", "obsidian"))
@@ -33,11 +33,11 @@ o.bind("SUPER + SHIFT + O", "Obsidian", o.launch_sole("md[.]obsidian[.]Obsidian"
 hl.unbind("SUPER + A")
 -- Launch via the desktop entry: the AppImage has no t3code on Hyprland's PATH.
 o.bind("SUPER + A", "T3 Code", o.launch_sole("com.t3tools.T3Code", "t3code.desktop"))
--- ChatGPT: the default binding only launches; its title-based focus misses since the title becomes the chat name, so match the class (any Chromium profile: the webapp opens in the last-used one).
+-- ChatGPT: the default binding only launches; its title-based focus misses since the title becomes the chat name, so match the class (any Chrome profile: the webapp opens in the last-used one).
 hl.unbind("SUPER + SHIFT + A")
 o.bind("SUPER + SHIFT + A", "ChatGPT", o.launch_sole("chrome-chatgpt[.]com__-[A-Za-z_0-9]+", "omarchy-launch-webapp https://chatgpt.com"))
 -- Todoist (personal "Default" profile, app window like on B): open or focus.
-o.bind("SUPER + ALT + T", "Todoist", o.launch_sole("chrome-app.todoist.com__app_-Default", "chromium --profile-directory=Default --app=https://app.todoist.com/app/"))
+o.bind("SUPER + ALT + T", "Todoist", o.launch_sole("chrome-app.todoist.com__app_-Default", "google-chrome-stable --profile-directory=Default --app=https://app.todoist.com/app/"))
 
 -- Chrome profiles (open or focus). Replaces the default SUPER+SHIFT+B (Browser).
 -- "Default" = personal (gmail), "Profile 1" = work (malling.no).
