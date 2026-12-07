@@ -10,6 +10,10 @@ PACKAGES_TO_INSTALL=(
   resvg
   ueberzugpp
   yazi
+  nautilus
+  nautilus-python
+  sushi
+  yaru-icon-theme
 )
 
 missing=()

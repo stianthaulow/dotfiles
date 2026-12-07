@@ -13,3 +13,7 @@ end
 if o.cmd_present("kanata") then
   o.bind("SUPER + H", "Home row mods cheat sheet", "hrm-cheatsheet")
 end
+
+-- Nautilus, not Omarchy's Folio ({ omarchy = "files" } always opens Folio).
+o.rebind("SUPER + SHIFT + F", "File manager", { launch = "nautilus --new-window" })
+o.rebind("SUPER + ALT + SHIFT + F", "File manager (cwd)", "uwsm-app -- nautilus --new-window \"$(omarchy-cmd-terminal-cwd)\"")

@@ -5,6 +5,7 @@ PACKAGES_TO_REMOVE=(
   1password-beta
   1password-cli
   signal-desktop
+  folio
 )
 
 installed=()
