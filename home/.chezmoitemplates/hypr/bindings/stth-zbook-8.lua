@@ -20,9 +20,9 @@ o.bind("code:193", "Send no + Enter", "wtype no -k Return")   -- F15
 -- Microsoft 365 PWAs, installed in the work Chrome profile (open or focus; window rules in hyprland.lua send Teams to 7, Outlook to 8).
 -- Replaces the default SUPER+SHIFT+E and SUPER+SHIFT+ALT+E (HEY email / new email).
 hl.unbind("SUPER + SHIFT + E")
-o.bind("SUPER + SHIFT + E", "Outlook", o.launch_sole("chrome-faolnafnngnfdaknnbpnkhgohbobgegn-Profile_1", "google-chrome-stable --profile-directory=\"Profile 1\" --app-id=faolnafnngnfdaknnbpnkhgohbobgegn"))
+o.bind("SUPER + SHIFT + E", "Outlook", o.launch_sole("chrome-faolnafnngnfdaknnbpnkhgohbobgegn-Default", "google-chrome-stable --profile-directory=Default --app-id=faolnafnngnfdaknnbpnkhgohbobgegn"))
 hl.unbind("SUPER + SHIFT + ALT + E")
-o.bind("SUPER + SHIFT + ALT + E", "New email", "google-chrome-stable --profile-directory=\"Profile 1\" --app-id=faolnafnngnfdaknnbpnkhgohbobgegn --app-launch-url-for-shortcuts-menu-item=https://outlook.office.com/mail/deeplink/compose")
+o.bind("SUPER + SHIFT + ALT + E", "New email", "google-chrome-stable --profile-directory=Default --app-id=faolnafnngnfdaknnbpnkhgohbobgegn --app-launch-url-for-shortcuts-menu-item=https://outlook.office.com/mail/deeplink/compose")
 -- Replaces the default SUPER+SHIFT+T (Activity / btop).
 hl.unbind("SUPER + SHIFT + T")
 o.bind("SUPER + SHIFT + T", "Teams", o.launch_sole("chrome-cifhbcnohmdccbgoicgdjpfamggdegmo-Profile_1", "google-chrome-stable --profile-directory=\"Profile 1\" --app-id=cifhbcnohmdccbgoicgdjpfamggdegmo"))

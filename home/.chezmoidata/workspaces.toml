@@ -24,7 +24,7 @@ icon = "󰊻"
 
 [[workspaces."stth-zbook-8".apps]]
 name = "Outlook"
-class = '^chrome-faolnafnngnfdaknnbpnkhgohbobgegn-Profile_1$'
+class = '^chrome-faolnafnngnfdaknnbpnkhgohbobgegn-Default$'
 workspace = "8"
 icon = "󰴢"
 
