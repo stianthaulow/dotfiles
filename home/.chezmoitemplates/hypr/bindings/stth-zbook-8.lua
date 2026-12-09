@@ -1,9 +1,9 @@
 -- Undo the last voxtype dictation (backspaces exactly what it typed). Pairs with F9 dictation.
 -- Same setup as on B; the MacroPad's F10 key triggers this too when plugged in.
-o.bind("F10", "Undo last dictation", "/home/stian/.local/bin/voxtype-undo")
+o.bind("F10", "Undo last dictation", "/home/stian/.local/bin/voxtype-undo", { release = true })
 
 -- F8 sends Enter (mirrors the MacroPad's Enter key; handy after a dictation).
-o.bind("F8", "Send Enter", "wtype -k Return")
+o.bind("F8", "Send Enter", "wtype -k Return", { release = true })
 
 -- Macro pad dial (F16/F17/F18, see ~/.config/ch57x/macropad.yaml): turn to step
 -- through open workspaces, press to toggle the scratchpad.
@@ -13,9 +13,11 @@ o.bind("code:196", "Next workspace", hl.dsp.focus({ workspace = "e+1" }))      -
 o.bind("code:195", "Toggle scratchpad", hl.dsp.workspace.toggle_special("scratchpad")) -- F17
 
 -- Macro pad bottom row (F13/F14/F15): type commit, answer yes/no prompts.
-o.bind("code:191", "Send commit + Enter", "wtype commit -k Return") -- F13
-o.bind("code:192", "Send yes + Enter", "wtype yes -k Return") -- F14
-o.bind("code:193", "Send no + Enter", "wtype no -k Return")   -- F15
+-- Typing binds fire on release: since Hyprland 0.57, a bind that fires on press eats the next key event
+-- from any keyboard while the key is held, which is wtype's first key. Same for F8 and F10 above.
+o.bind("code:191", "Send commit + Enter", "wtype commit -k Return", { release = true }) -- F13
+o.bind("code:192", "Send yes + Enter", "wtype yes -k Return", { release = true }) -- F14
+o.bind("code:193", "Send no + Enter", "wtype no -k Return", { release = true })   -- F15
 
 -- Microsoft 365 PWAs, installed in the work Chrome profile (open or focus; window rules in hyprland.lua send Teams to 7, Outlook to 8).
 -- Replaces the default SUPER+SHIFT+E and SUPER+SHIFT+ALT+E (HEY email / new email).
