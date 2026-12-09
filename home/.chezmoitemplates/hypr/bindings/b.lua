@@ -1,5 +1,5 @@
 -- Undo the last voxtype dictation (backspaces exactly what it typed). Pairs with F9 dictation.
-o.bind("F10", "Undo last dictation", "/home/stian/.local/bin/voxtype-undo")
+o.bind("F10", "Undo last dictation", "/home/stian/.local/bin/voxtype-undo", { release = true }) -- release: Hyprland 0.57 eats the first key of a press bind
 
 -- MX Master 3S gesture (thumb) button -> toggle fullscreen. Button emits BTN_FORWARD (mouse:277).
 o.bind("mouse:277", "Toggle fullscreen (MX gesture button)", hl.dsp.window.fullscreen({ mode = "fullscreen" }), { mouse = true })
