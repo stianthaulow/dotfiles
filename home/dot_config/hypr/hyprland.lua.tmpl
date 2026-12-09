@@ -31,6 +31,11 @@ require("default.hypr.toggles")
 
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
+{{- if eq .chezmoi.hostname "b" }}
+
+-- Omarchy hides Bitwarden from screen capture, which blacks it out over hypr-rdp.
+o.window("^([bB]itwarden)$", { no_screen_share = false })
+{{- end }}
 
 -- WinApps RemoteApp windows (class forced by ~/.local/bin/winapps-freerdp): Windows
 -- owns their geometry, so tiling/resizing leaves garbage; keep them floating and opaque.
