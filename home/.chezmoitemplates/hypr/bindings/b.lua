@@ -15,20 +15,20 @@ o.bind("SUPER + SHIFT + A", "ChatGPT", o.launch_sole("chrome-chatgpt[.]com__-Def
 -- Vicu (tasks on Vikunja, AppImage in ~/.local/bin): launch or focus.
 o.bind("SUPER + ALT + T", "Vicu", 'omarchy-launch-or-focus com.rendyhd.vicu "uwsm-app -- vicu"')
 
--- Gmail (personal "Profile 1") instead of HEY for email: launch or focus, and compose in its own window.
+-- Gmail (personal "Default") instead of HEY for email: launch or focus, and compose in its own window.
 hl.unbind("SUPER + SHIFT + E")
-o.bind("SUPER + SHIFT + E", "Gmail", o.launch_sole("chrome-mail.google.com__-Profile_1", "chromium --profile-directory=\"Profile 1\" --app=https://mail.google.com/"))
+o.bind("SUPER + SHIFT + E", "Gmail", o.launch_sole("chrome-mail.google.com__-Default", "google-chrome-stable --profile-directory=Default --app=https://mail.google.com/"))
 hl.unbind("SUPER + SHIFT + ALT + E")
-o.bind("SUPER + SHIFT + ALT + E", "New email", "chromium --profile-directory=\"Profile 1\" --app=\"https://mail.google.com/mail/?view=cm&fs=1\"")
+o.bind("SUPER + SHIFT + ALT + E", "New email", "google-chrome-stable --profile-directory=Default --app=\"https://mail.google.com/mail/?view=cm&fs=1\"")
 
 -- Teams PWA: launch or focus (class matches the workspace 8 rule).
 hl.unbind("SUPER + SHIFT + T")
-o.bind("SUPER + SHIFT + T", "Teams", 'omarchy-launch-or-focus chrome-cifhbcnohmdccbgoicgdjpfamggdegmo-Default "uwsm-app -- chromium --profile-directory=Default --app-id=cifhbcnohmdccbgoicgdjpfamggdegmo"')
+o.bind("SUPER + SHIFT + T", "Teams", 'omarchy-launch-or-focus chrome-cifhbcnohmdccbgoicgdjpfamggdegmo-Profile_1 "uwsm-app -- google-chrome-stable --profile-directory=\\"Profile 1\\" --app-id=cifhbcnohmdccbgoicgdjpfamggdegmo"')
 
--- Chromium profiles: launch or focus. Private = "Profile 1" (Stian), Work = "Default" (Malling).
+-- Chrome profiles: launch or focus. Private = "Default" (gmail), Work = "Profile 1" (Malling).
 hl.unbind("SUPER + SHIFT + B")
-o.bind("SUPER + SHIFT + B", "Browser (Stian)", '/home/stian/.local/bin/chromium-profile-focus "Profile 1" private')
-o.bind("SUPER + SHIFT + CTRL + B", "Browser (Work)", '/home/stian/.local/bin/chromium-profile-focus "Default" work')
+o.bind("SUPER + SHIFT + B", "Browser (Stian)", '/home/stian/.local/bin/chrome-profile-focus "Default" private')
+o.bind("SUPER + SHIFT + CTRL + B", "Browser (Work)", '/home/stian/.local/bin/chrome-profile-focus "Profile 1" work')
 
 -- Obsidian: launch or focus. Default pattern "^obsidian$" never matches the real class (md.obsidian.Obsidian).
 hl.unbind("SUPER + SHIFT + O")

@@ -36,13 +36,13 @@ icon = "󰴢"
 
 [[workspaces.b.apps]]
 name = "Teams"
-class = '^chrome-cifhbcnohmdccbgoicgdjpfamggdegmo-Default$'
+class = '^chrome-cifhbcnohmdccbgoicgdjpfamggdegmo-Profile_1$'
 workspace = "8"
 silent = true
 icon = "󰊻"
 
 [[workspaces.b.apps]]
 name = "Outlook"
-class = '^chrome-faolnafnngnfdaknnbpnkhgohbobgegn-Default$'
+class = '^chrome-faolnafnngnfdaknnbpnkhgohbobgegn-Profile_1$'
 workspace = "8"
 silent = true
