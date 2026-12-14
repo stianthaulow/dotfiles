@@ -1,0 +1,18 @@
+#!/bin/bash
+# omarchy-settings owns the Plymouth theme files, so updates reset the unlock screen to stock.
+# Put the thaulow logo back when that happens. b stays on Plymouth because TPM unlock needs
+# the systemd initramfs, which Omarchy's busybox-only omarchy-splash does not support.
+# Hosts on omarchy-splash get the logo from run_onchange_after_34_thaulow-splash instead.
+
+hooks=$(bash -c 'source <(cat -- /etc/mkinitcpio.conf /etc/mkinitcpio.conf.d/*.conf 2>/dev/null) && echo " ${HOOKS[*]} "')
+[[ $hooks == *" plymouth "* ]] || exit 0
+
+logo=/usr/share/plymouth/themes/omarchy/logo.png
+unlock=$(omarchy-theme-dir thaulow 2>/dev/null)/unlock.png
+
+[[ -f $unlock && -f $logo ]] || exit 0
+cmp -s "$unlock" "$logo" && exit 0
+
+echo "Restoring thaulow unlock screen"
+sudo install -m644 "$unlock" "$logo"
+sudo omarchy-boot-rebuild
