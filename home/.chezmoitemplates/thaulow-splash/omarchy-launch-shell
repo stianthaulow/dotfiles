@@ -1,0 +1,32 @@
+#!/bin/bash
+# thaulow: Omarchy's shell launcher, with a startup cover that shows the thaulow
+# wordmark (/etc/initcpio/thaulow-splash) instead of the Omarchy one, so the boot
+# splash hands over to the desktop without the stock logo flashing in between.
+# Shadows /usr/bin/omarchy-launch-shell from /usr/local/bin. Builds the cover
+# from Omarchy's current files on each launch and runs the stock launcher
+# unchanged when they no longer look as expected.
+
+stock=/usr/bin/omarchy-launch-shell
+logo=/etc/initcpio/thaulow-splash/Logo.qml
+shell=${OMARCHY_PATH:-/usr/share/omarchy}/shell
+cover=${XDG_RUNTIME_DIR:-/run/user/$UID}/thaulow-startup-cover
+
+stock() { exec "$stock" "$@"; }
+
+[[ -f $logo && -f $shell/startup-cover.qml ]] || stock "$@"
+
+# The cover imports the shell's modules (qs.Commons, ...) from beside it.
+rm -rf "$cover" && mkdir -p "$cover" || stock "$@"
+shopt -s dotglob nullglob
+for entry in "$shell"/*; do
+  [[ ${entry##*/} == startup-cover.qml ]] || ln -s "$entry" "$cover/"
+done
+
+stock_logo='Util.fileUrl(Quickshell.env("OMARCHY_PATH") + "/default/splash/ui/Logo.qml")'
+sed "s|${stock_logo//|/\\|}|\"file://$logo\"|" "$shell/startup-cover.qml" >"$cover/startup-cover.qml"
+grep -qF "file://$logo" "$cover/startup-cover.qml" || stock "$@"
+
+launcher=$(sed "s|\"\$OMARCHY_PATH/shell/startup-cover.qml\"|\"$cover/startup-cover.qml\"|" "$stock")
+[[ $launcher == *"\"$cover/startup-cover.qml\""* ]] || stock "$@"
+
+exec bash -c "$launcher" "$stock" "$@"
