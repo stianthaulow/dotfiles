@@ -1,0 +1,12 @@
+#!/bin/bash
+# Swaps the thaulow wordmark into the Omarchy boot splash. Runs after
+# omarchy-splash so these files overwrite the stock ones in the image.
+
+build() {
+  add_file /etc/initcpio/thaulow-splash/Logo.qml /usr/lib/omarchy-splash/ui/Logo.qml 644
+  add_file /etc/initcpio/thaulow-splash/logo.png /usr/lib/omarchy-splash/ui/logo.png 644
+}
+
+help() {
+  echo "Replaces the omarchy-splash logo with the thaulow wordmark. Goes after omarchy-splash."
+}

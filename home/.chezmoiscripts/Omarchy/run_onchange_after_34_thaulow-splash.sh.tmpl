@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Put the thaulow wordmark in the boot splash and disk unlock prompt. Omarchy 4.6
+# replaced Plymouth with omarchy-splash, which draws its own logo; an extra
+# initramfs hook after it swaps ours in. Lives in /etc, so updates leave it alone.
+# Re-runs when the logo or hook changes:
+# {{ includeTemplate "thaulow-splash/Logo.qml" . | sha256sum }}
+# {{ includeTemplate "thaulow-splash/install" . | sha256sum }}
+# {{ include "dot_config/omarchy/themes/thaulow/unlock.png" | sha256sum }}
+set -eu
+
+dir=/etc/initcpio/thaulow-splash
+sudo install -d -m 755 "$dir"
+sudo install -m 644 "{{ .chezmoi.homeDir }}/.config/omarchy/themes/thaulow/unlock.png" "$dir/logo.png"
+cat <<'QML' | sudo tee "$dir/Logo.qml" >/dev/null
+{{ includeTemplate "thaulow-splash/Logo.qml" . -}}
+QML
+cat <<'HOOK' | sudo tee /etc/initcpio/install/thaulow-splash >/dev/null
+{{ includeTemplate "thaulow-splash/install" . -}}
+HOOK
+cat <<'CONF' | sudo tee /etc/mkinitcpio.conf.d/zz-thaulow-splash.conf >/dev/null
+# Swap the thaulow wordmark into omarchy-splash (/etc/initcpio/install/thaulow-splash).
+if [[ " ${HOOKS[*]} " == *" omarchy-splash "* ]]; then
+  HOOKS+=(thaulow-splash)
+fi
+CONF
+sudo omarchy-update-boot-splash
