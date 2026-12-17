@@ -47,7 +47,7 @@ Documents/PowerShell/Microsoft.PowerShell_profile.ps1
 Vault
 {{ end }}
 
-{{ if ne (output "hostnamectl" "chassis" | trim) "laptop" }}
+{{ if or (ne .chezmoi.os "linux") (ne (output "hostnamectl" "chassis" | trim) "laptop") }}
 .local/bin/mute-on-lock
 {{ end }}
 
