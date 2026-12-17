@@ -13,6 +13,7 @@ AppData
 {{ end }}
 
 {{ if ne .chezmoi.os "linux" }}
+.local/share/bash-completion
 {{ end }}
 
 {{ if or (ne .chezmoi.os "linux") (ne .chezmoi.osRelease.id "ubuntu") }}
