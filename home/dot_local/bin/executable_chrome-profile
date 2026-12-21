@@ -3,40 +3,39 @@
 # Usage: chrome-profile <profile-directory>   (e.g. "Default", "Profile 1")
 #
 # All Chrome windows share class "google-chrome" and their titles carry no profile name,
-# so Hyprland can't tell profiles apart. Instead, remember per profile the address of
-# the window this script opened, and focus it while it still exists.
+# so Hyprland can't tell profiles apart. Instead, remember per profile the stableId of
+# the window this script opened, and focus it while it still exists. (Not the address:
+# Hyprland reuses addresses of closed windows, e.g. for a later DevTools window.)
 set -uo pipefail
 
 profile="$1"
 state_dir="${XDG_RUNTIME_DIR:-/tmp}/chrome-profile"
-state="$state_dir/${profile// /_}.addr"
+state="$state_dir/${profile// /_}.id"
 mkdir -p "$state_dir"
 
+# "<stableId> <address>" per Chrome window
 chrome_windows() {
-  hyprctl clients -j | jq -r '.[] | select(.class == "google-chrome") | .address'
+  hyprctl clients -j | jq -r '.[] | select(.class == "google-chrome") | "\(.stableId) \(.address)"'
 }
 
 if [[ -f $state ]]; then
-  addr=$(<"$state")
-  if chrome_windows | grep -qx "$addr"; then
+  id=$(<"$state")
+  addr=$(chrome_windows | awk -v id="$id" '$1 == id { print $2; exit }')
+  if [[ -n $addr ]]; then
     hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })" >/dev/null
     exit 0
   fi
   rm -f "$state"
 fi
 
-before=$(chrome_windows)
+before=$(chrome_windows | cut -d' ' -f1)
 setsid uwsm-app -- google-chrome-stable --profile-directory="$profile" --new-window >/dev/null 2>&1 &
 
 for _ in $(seq 50); do
   sleep 0.1
-  new=$(comm -13 <(sort <<<"$before") <(chrome_windows | sort) | head -n1)
+  new=$(comm -13 <(sort <<<"$before") <(chrome_windows | cut -d' ' -f1 | sort) | head -n1)
   if [[ -n $new ]]; then
     echo "$new" >"$state"
-    # Hyprland reuses addresses of closed windows: drop this one from other profiles' state.
-    for f in "$state_dir"/*.addr; do
-      [[ $f != "$state" && $(<"$f") == "$new" ]] && rm -f "$f"
-    done
     exit 0
   fi
 done
