@@ -28,10 +28,10 @@ o.bind("SUPER + SHIFT + T", "Teams", 'omarchy-launch-or-focus chrome-cifhbcnohmd
 -- F18 key (xkb sends it as XF86Launch9): toggle btop, closing it if open (Omarchy's SUPER+SHIFT+T Activity binding is taken by Teams above).
 o.bind("XF86Launch9", "Activity (toggle)", [[sh -c 'a=$(hyprctl clients -j | jq -r "[.[] | select(.class == \"org.omarchy.btop\")][0].address // empty"); if [ -n "$a" ]; then hyprctl dispatch "hl.dsp.window.close({ window = \"address:$a\" })"; else omarchy-launch-tui btop; fi']])
 
--- Chrome profiles: launch or focus. Private = "Default" (gmail), Work = "Profile 1" (Malling).
+-- Chrome profiles: launch or focus. Profile directories are the reverse of z: here "Default" = personal (gmail), "Profile 1" = work (Malling).
 hl.unbind("SUPER + SHIFT + B")
-o.bind("SUPER + SHIFT + B", "Browser (Stian)", '/home/stian/.local/bin/chrome-profile-focus "Default" private')
-o.bind("SUPER + SHIFT + CTRL + B", "Browser (Work)", '/home/stian/.local/bin/chrome-profile-focus "Profile 1" work')
+o.bind("SUPER + SHIFT + B", "Browser (Stian)", "/home/stian/.local/bin/chrome-profile Default")
+o.bind("SUPER + SHIFT + CTRL + B", "Browser (Work)", "/home/stian/.local/bin/chrome-profile 'Profile 1'")
 
 -- Obsidian: launch or focus. Default pattern "^obsidian$" never matches the real class (md.obsidian.Obsidian).
 hl.unbind("SUPER + SHIFT + O")

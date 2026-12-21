@@ -42,7 +42,7 @@ o.bind("SUPER + SHIFT + A", "ChatGPT", o.launch_sole("chrome-chatgpt[.]com__-[A-
 o.bind("SUPER + ALT + T", "Vicu", o.launch_sole("com.rendyhd.vicu", "/home/stian/.local/bin/vicu"))
 
 -- Chrome profiles (open or focus). Replaces the default SUPER+SHIFT+B (Browser).
--- "Default" = work (malling.no), "Profile 1" = personal (gmail).
+-- Profile directories are the reverse of b: here "Default" = work (malling.no), "Profile 1" = personal (gmail).
 hl.unbind("SUPER + SHIFT + B")
 o.bind("SUPER + SHIFT + B", "Browser (personal)", "/home/stian/.local/bin/chrome-profile 'Profile 1'")
 o.bind("SUPER + SHIFT + CTRL + B", "Browser (work)", "/home/stian/.local/bin/chrome-profile Default")
