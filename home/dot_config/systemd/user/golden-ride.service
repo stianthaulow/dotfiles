@@ -1,0 +1,23 @@
+# Golden Ride server as a systemd user service. Install: see server/README.md.
+# Assumes the repo lives at ~/Projects/golden-ride and `npm --prefix server run build` has been run.
+[Unit]
+Description=Golden Ride server (REST, WebSockets, course builds, Strava, casting)
+After=default.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Projects/golden-ride
+# node and uv are looked up on the user manager's PATH (mise shims, ~/.local/bin).
+ExecStart=/usr/bin/env node server/dist/index.js
+Restart=on-failure
+RestartSec=3
+Environment=NODE_ENV=production
+# Casting to the TV on ride start is off unless enabled here or with "cast.enabled": true in
+# ~/.config/golden-ride/config.json:
+#Environment=GOLDEN_RIDE_CAST=1
+# Strava credentials can also come from the environment instead of the config file:
+#Environment=STRAVA_CLIENT_ID=...
+#EnvironmentFile=%h/.config/golden-ride/strava.env
+
+[Install]
+WantedBy=default.target
