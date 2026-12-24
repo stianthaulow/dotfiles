@@ -29,8 +29,9 @@ o.bind("SUPER + SHIFT + ALT + E", "New email", "google-chrome-stable --profile-d
 hl.unbind("SUPER + SHIFT + T")
 o.bind("SUPER + SHIFT + T", "Teams", o.launch_sole("chrome-cifhbcnohmdccbgoicgdjpfamggdegmo-Default", "google-chrome-stable --profile-directory=Default --app-id=cifhbcnohmdccbgoicgdjpfamggdegmo"))
 -- Obsidian: the default binding's "^obsidian$" never matches the md.obsidian.Obsidian class, so it only launches.
+-- Launch via the desktop entry: bare "obsidian" can resolve to ~/.local/bin/obsidian (the CLI), not the app.
 hl.unbind("SUPER + SHIFT + O")
-o.bind("SUPER + SHIFT + O", "Obsidian", o.launch_sole("md[.]obsidian[.]Obsidian", "obsidian"))
+o.bind("SUPER + SHIFT + O", "Obsidian", o.launch_sole("md[.]obsidian[.]Obsidian", "obsidian.desktop"))
 -- Replaces the default SUPER+A (Select all).
 hl.unbind("SUPER + A")
 -- Launch via the desktop entry: the AppImage has no t3code on Hyprland's PATH.

@@ -34,5 +34,6 @@ o.bind("SUPER + SHIFT + B", "Browser (Stian)", "/home/stian/.local/bin/chrome-pr
 o.bind("SUPER + SHIFT + CTRL + B", "Browser (Work)", "/home/stian/.local/bin/chrome-profile 'Profile 1'")
 
 -- Obsidian: launch or focus. Default pattern "^obsidian$" never matches the real class (md.obsidian.Obsidian).
+-- Launch via the desktop entry: bare "obsidian" resolves to ~/.local/bin/obsidian (the CLI), not the app.
 hl.unbind("SUPER + SHIFT + O")
-o.bind("SUPER + SHIFT + O", "Obsidian", 'omarchy-launch-or-focus md.obsidian.Obsidian "uwsm-app -- obsidian"')
+o.bind("SUPER + SHIFT + O", "Obsidian", 'omarchy-launch-or-focus md.obsidian.Obsidian "uwsm-app -- obsidian.desktop"')
